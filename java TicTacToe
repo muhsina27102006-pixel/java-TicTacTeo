@@ -1,0 +1,212 @@
+import java.awt.*;
+import java.awt.event.*;
+import java.util.Random;
+
+public class TicTacToeFull extends Frame implements ActionListener {
+
+    Button[] buttons = new Button[9];
+    Button aiBtn, twoPlayerBtn;
+    Label status;
+
+    boolean vsAI = false;
+    char currentPlayer = 'X';
+    int moveCount = 0;
+
+    public TicTacToeFull() {
+        setTitle("Tic Tac Toe - Full Version");
+        setSize(350, 400);
+        setLayout(new BorderLayout());
+
+        setBackground(new Color(200, 230, 255));
+
+        Panel top = new Panel();
+        aiBtn = new Button("Play vs AI");
+        twoPlayerBtn = new Button("2 Player");
+
+        top.add(aiBtn);
+        top.add(twoPlayerBtn);
+
+        aiBtn.addActionListener(this);
+        twoPlayerBtn.addActionListener(this);
+
+        add(top, BorderLayout.NORTH);
+
+        Panel grid = new Panel();
+        grid.setLayout(new GridLayout(3, 3));
+
+        for (int i = 0; i < 9; i++) {
+            buttons[i] = new Button("");
+            buttons[i].setFont(new Font("Arial", Font.BOLD, 40));
+            buttons[i].setBackground(Color.WHITE);
+            buttons[i].addActionListener(this);
+            grid.add(buttons[i]);
+        }
+
+        add(grid, BorderLayout.CENTER);
+
+        status = new Label("Select Mode", Label.CENTER);
+        status.setBackground(Color.DARK_GRAY);
+        status.setForeground(Color.WHITE);
+
+        add(status, BorderLayout.SOUTH);
+
+        setVisible(true);
+    }
+
+    public void actionPerformed(ActionEvent e) {
+
+        if (e.getSource() == aiBtn) {
+            vsAI = true;
+            resetGame();
+            status.setText("Mode: AI");
+            return;
+        }
+
+        if (e.getSource() == twoPlayerBtn) {
+            vsAI = false;
+            resetGame();
+            status.setText("Mode: 2 Player");
+            return;
+        }
+
+        Button clicked = (Button) e.getSource();
+
+        if (!clicked.getLabel().equals("")) return;
+
+        // PLAYER MOVE
+        clicked.setLabel(String.valueOf(currentPlayer));
+
+        // ?? COLOR FIX
+        if (currentPlayer == 'X') {
+            clicked.setForeground(Color.RED);
+        } else {
+            clicked.setForeground(Color.BLUE);
+        }
+
+        moveCount++;
+
+        if (checkWinner(currentPlayer)) {
+            showMessage("Player " + currentPlayer + " Wins!");
+            resetGame();
+            return;
+        }
+
+        if (moveCount == 9) {
+            showMessage("It's a Draw!");
+            resetGame();
+            return;
+        }
+
+        // AI MODE
+        if (vsAI) {
+            computerMove();
+
+            if (checkWinner('O')) {
+                showMessage("Computer Wins!");
+                resetGame();
+                return;
+            }
+
+            if (moveCount == 9) {
+                showMessage("It's a Draw!");
+                resetGame();
+                return;
+            }
+        } else {
+            // SWITCH PLAYER
+            currentPlayer = (currentPlayer == 'X') ? 'O' : 'X';
+        }
+    }
+
+    void computerMove() {
+
+        // TRY TO WIN
+        for (int i = 0; i < 9; i++) {
+            if (buttons[i].getLabel().equals("")) {
+                buttons[i].setLabel("O");
+                buttons[i].setForeground(Color.BLUE);
+                moveCount++;
+
+                if (checkWinner('O')) return;
+
+                buttons[i].setLabel("");
+                moveCount--;
+            }
+        }
+
+        // BLOCK PLAYER
+        for (int i = 0; i < 9; i++) {
+            if (buttons[i].getLabel().equals("")) {
+                buttons[i].setLabel("X");
+
+                if (checkWinner('X')) {
+                    buttons[i].setLabel("O");
+                    buttons[i].setForeground(Color.BLUE);
+                    moveCount++;
+                    return;
+                }
+
+                buttons[i].setLabel("");
+            }
+        }
+
+        // RANDOM MOVE
+        Random r = new Random();
+        int i;
+        do {
+            i = r.nextInt(9);
+        } while (!buttons[i].getLabel().equals(""));
+
+        buttons[i].setLabel("O");
+        buttons[i].setForeground(Color.BLUE);
+        moveCount++;
+    }
+
+    boolean checkWinner(char p) {
+        String player = String.valueOf(p);
+        String[][] g = new String[3][3];
+
+        for (int i = 0; i < 9; i++)
+            g[i / 3][i % 3] = buttons[i].getLabel();
+
+        for (int i = 0; i < 3; i++) {
+            if (g[i][0].equals(player) && g[i][1].equals(player) && g[i][2].equals(player)) return true;
+            if (g[0][i].equals(player) && g[1][i].equals(player) && g[2][i].equals(player)) return true;
+        }
+
+        if (g[0][0].equals(player) && g[1][1].equals(player) && g[2][2].equals(player)) return true;
+        if (g[0][2].equals(player) && g[1][1].equals(player) && g[2][0].equals(player)) return true;
+
+        return false;
+    }
+
+    void showMessage(String msg) {
+        Dialog d = new Dialog(this, "Result", true);
+        d.setLayout(new FlowLayout());
+        d.setSize(200, 100);
+
+        Label l = new Label(msg);
+        Button ok = new Button("OK");
+
+        ok.addActionListener(e -> d.setVisible(false));
+
+        d.add(l);
+        d.add(ok);
+
+        d.setVisible(true);
+    }
+
+    void resetGame() {
+        for (int i = 0; i < 9; i++) {
+            buttons[i].setLabel("");
+            buttons[i].setBackground(Color.WHITE);
+        }
+
+        currentPlayer = 'X';
+        moveCount = 0;
+    }
+
+    public static void main(String[] args) {
+        new TicTacToeFull();
+    }
+}
